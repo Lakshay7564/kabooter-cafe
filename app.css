@@ -1,0 +1,603 @@
+/* ==========================================================================
+   Kabootar Restaurant & Cafe Main JavaScript Logic
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // ==========================================================================
+    // 1. Menu Database
+    // ==========================================================================
+    const MENU_ITEMS = [
+        {
+            id: 'ni-1',
+            name: 'Fry Papad',
+            category: 'north-indian',
+            price: 39,
+            rating: 4.2,
+            desc: 'Crispy fried papadum, perfect starter companion for your meal.',
+            tags: ['veg'],
+            artClass: 'art-papad'
+        },
+        {
+            id: 'ni-2',
+            name: 'Roasted Papad',
+            category: 'north-indian',
+            price: 39,
+            rating: 4.1,
+            desc: 'Tandoor roasted papadum with a light, smoky flavor.',
+            tags: ['veg'],
+            artClass: 'art-papad'
+        },
+        {
+            id: 'ni-3',
+            name: 'Masala Papad',
+            category: 'north-indian',
+            price: 49,
+            rating: 4.4,
+            desc: 'Crispy papad topped with spicy chopped onions, tomatoes, coriander, and chat masala.',
+            tags: ['veg', 'spicy'],
+            artClass: 'art-papad'
+        },
+        {
+            id: 'ni-4',
+            name: 'Mixed Veg Raita',
+            category: 'north-indian',
+            price: 109,
+            rating: 4.3,
+            desc: 'Chilled yogurt whisked with chopped cucumber, tomato, onion, and roasted cumin.',
+            tags: ['veg'],
+            artClass: 'art-raita'
+        },
+        {
+            id: 'ni-5',
+            name: 'Bundi Raita',
+            category: 'north-indian',
+            price: 109,
+            rating: 4.2,
+            desc: 'Yogurt mixed with crispy chickpea flour droplets (bundi) and mild spices.',
+            tags: ['veg'],
+            artClass: 'art-raita'
+        },
+        {
+            id: 'ni-6',
+            name: 'Shahi Paneer Deluxe',
+            category: 'north-indian',
+            price: 249,
+            rating: 4.8,
+            desc: 'Tender cottage cheese cubes simmered in a rich, creamy tomato and cashew nut gravy.',
+            tags: ['veg', 'special'],
+            artClass: 'art-default'
+        },
+        {
+            id: 'ni-7',
+            name: 'Dal Makhani',
+            category: 'north-indian',
+            price: 219,
+            rating: 4.7,
+            desc: 'Black lentils slow-cooked overnight with cream, butter, and authentic tandoori spices.',
+            tags: ['veg', 'special'],
+            artClass: 'art-default'
+        },
+        {
+            id: 'ni-8',
+            name: 'Tandoori Butter Naan',
+            category: 'north-indian',
+            price: 49,
+            rating: 4.6,
+            desc: 'Soft, tandoor-baked flatbread glazed with premium fresh butter.',
+            tags: ['veg'],
+            artClass: 'art-default'
+        },
+        {
+            id: 'zh-1',
+            name: 'Paneer Steamed Momos',
+            category: 'chinese',
+            price: 139,
+            rating: 4.5,
+            desc: 'Delectable steamed dumplings packed with finely minced paneer, cabbage, and herbs. (8 Pcs)',
+            tags: ['veg'],
+            artClass: 'art-momos'
+        },
+        {
+            id: 'zh-2',
+            name: 'Chilli Paneer Dry',
+            category: 'chinese',
+            price: 199,
+            rating: 4.6,
+            desc: 'Crispy paneer chunks tossed with colorful bell peppers, green chillies, and savory dark soy.',
+            tags: ['veg', 'spicy'],
+            artClass: 'art-default'
+        },
+        {
+            id: 'zh-3',
+            name: 'Veg Chowmein Sizzler',
+            category: 'chinese',
+            price: 149,
+            rating: 4.4,
+            desc: 'Stir-fried wheat noodles with crunchy shredded vegetables and a touch of schezwan spice.',
+            tags: ['veg', 'spicy'],
+            artClass: 'art-default'
+        },
+        {
+            id: 'ff-1',
+            name: 'Deluxe Veggie Pizza',
+            category: 'fast-food',
+            price: 299,
+            rating: 4.7,
+            desc: 'Fresh hand-tossed base loaded with black olives, golden corn, capsicum, paneer, and rich mozzarella.',
+            tags: ['veg', 'special'],
+            artClass: 'art-pizza'
+        },
+        {
+            id: 'ff-2',
+            name: 'Cheese Grilled Sandwich',
+            category: 'fast-food',
+            price: 119,
+            rating: 4.3,
+            desc: 'Crispy golden bread slices stuffed with fresh garden vegetables, creamy green chutney, and melted cheese.',
+            tags: ['veg'],
+            artClass: 'art-default'
+        },
+        {
+            id: 'dk-1',
+            name: 'Strawberry Shake',
+            category: 'drinks',
+            price: 99,
+            rating: 4.2,
+            desc: 'Rich, thick blend of fresh strawberry pulp, vanilla ice cream, and chilled whole milk.',
+            tags: ['veg'],
+            artClass: 'art-shakes'
+        },
+        {
+            id: 'dk-2',
+            name: 'Cold Coffee with Ice Cream',
+            category: 'drinks',
+            price: 129,
+            rating: 4.8,
+            desc: 'Frothy, chilled espresso blend topped with a generous scoop of luxury vanilla bean ice cream.',
+            tags: ['veg', 'special'],
+            artClass: 'art-shakes'
+        },
+        {
+            id: 'dk-3',
+            name: 'Sweet Lime Fresh Juice',
+            category: 'drinks',
+            price: 79,
+            rating: 4.5,
+            desc: 'Pure, refreshing hand-pressed sweet lime juice served chilled with black salt.',
+            tags: ['veg'],
+            artClass: 'art-shakes'
+        }
+    ];
+    // Shopping Cart State
+    let cart = JSON.parse(localStorage.getItem('kabootar_cart')) || [];
+    // Global DOM Elements
+    const menuGrid = document.getElementById('menuGrid');
+    const menuSearch = document.getElementById('menuSearch');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    
+    const cartToggleBtn = document.getElementById('cartToggleBtn');
+    const closeCartDrawer = document.getElementById('closeCartDrawer');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
+    const cartEmptyMessage = document.getElementById('cartEmptyMessage');
+    const cartItemsList = document.getElementById('cartItemsList');
+    const cartDrawerFooter = document.getElementById('cartDrawerFooter');
+    const cartCount = document.getElementById('cartCount');
+    const cartSubtotal = document.getElementById('cartSubtotal');
+    const cartTax = document.getElementById('cartTax');
+    const cartTotal = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const startOrderingBtn = document.getElementById('startOrderingBtn');
+    const reservationForm = document.getElementById('reservationForm');
+    const tableNodes = document.querySelectorAll('.table-seat-node');
+    const selectedTableIdInput = document.getElementById('selectedTableId');
+    const selectedTableStatus = document.getElementById('selectedTableStatus');
+    const successModal = document.getElementById('successModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDetails = document.getElementById('modalDetails');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+    const closeMobileNav = document.getElementById('closeMobileNav');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+    // ==========================================================================
+    // 2. Mobile Menu Navigation
+    // ==========================================================================
+    const toggleMobileMenu = (isOpen) => {
+        if (isOpen) {
+            mobileNavOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        } else {
+            mobileNavOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+    };
+    menuToggle.addEventListener('click', () => toggleMobileMenu(true));
+    closeMobileNav.addEventListener('click', () => toggleMobileMenu(false));
+    mobileNavOverlay.addEventListener('click', (e) => {
+        if (e.target === mobileNavOverlay) toggleMobileMenu(false);
+    });
+    mobileLinks.forEach(link => {
+        link.addEventListener('click', () => toggleMobileMenu(false));
+    });
+    // ==========================================================================
+    // 3. Menu Rendering, Filtering and Searching
+    // ==========================================================================
+    let currentCategory = 'all';
+    let searchQuery = '';
+    const renderMenu = () => {
+        menuGrid.innerHTML = '';
+        
+        const filteredItems = MENU_ITEMS.filter(item => {
+            const matchesCategory = currentCategory === 'all' || item.category === currentCategory;
+            const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                  item.desc.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchesCategory && matchesSearch;
+        });
+        if (filteredItems.length === 0) {
+            menuGrid.innerHTML = `
+                <div class="no-results-message text-center" style="grid-column: 1/-1; padding: 40px 0;">
+                    <p style="color: var(--color-text-muted); font-size: 18px;">No delicious dishes match your search.</p>
+                </div>
+            `;
+            return;
+        }
+        filteredItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'menu-card';
+            
+            // Build tags html
+            const tagsHtml = item.tags.map(tag => {
+                let tagLabel = tag;
+                if (tag === 'veg') tagLabel = '🟢 Pure Veg';
+                if (tag === 'spicy') tagLabel = '🔥 Spicy';
+                if (tag === 'special') tagLabel = '⭐ Special';
+                return `<span class="menu-tag tag-${tag}">${tagLabel}</span>`;
+            }).join('');
+            card.innerHTML = `
+                <div class="menu-image-container">
+                    <div class="dish-graphics ${item.artClass}"></div>
+                    <div class="menu-tags">${tagsHtml}</div>
+                </div>
+                <div class="menu-card-body">
+                    <span class="menu-card-category">${item.category.replace('-', ' ')}</span>
+                    <h3>${item.name}</h3>
+                    <p class="menu-card-desc">${item.desc}</p>
+                    <div class="menu-card-footer">
+                        <span class="menu-card-price">₹${item.price}</span>
+                        <button class="add-to-cart-btn" data-id="${item.id}" aria-label="Add ${item.name} to cart">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            menuGrid.appendChild(card);
+        });
+        // Attach event listeners to newly added "Add to Cart" buttons
+        const addButtons = menuGrid.querySelectorAll('.add-to-cart-btn');
+        addButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const itemId = btn.getAttribute('data-id');
+                addToCart(itemId);
+            });
+        });
+    };
+    // Filter Tabs
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = btn.getAttribute('data-category');
+            renderMenu();
+        });
+    });
+    // Search input
+    menuSearch.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderMenu();
+    });
+    // ==========================================================================
+    // 4. Shopping Cart System
+    // ==========================================================================
+    const toggleCart = (isOpen) => {
+        if (isOpen) {
+            cartDrawer.classList.add('open');
+            cartDrawerOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        } else {
+            cartDrawer.classList.remove('open');
+            cartDrawerOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+    };
+    cartToggleBtn.addEventListener('click', () => toggleCart(true));
+    closeCartDrawer.addEventListener('click', () => toggleCart(false));
+    cartDrawerOverlay.addEventListener('click', () => toggleCart(false));
+    startOrderingBtn.addEventListener('click', () => toggleCart(false));
+    const saveCart = () => {
+        localStorage.setItem('kabootar_cart', JSON.stringify(cart));
+        updateCartUI();
+    };
+    const addToCart = (id) => {
+        const item = MENU_ITEMS.find(i => i.id === id);
+        if (!item) return;
+        const cartItem = cart.find(i => i.id === id);
+        if (cartItem) {
+            cartItem.qty += 1;
+        } else {
+            cart.push({
+                id: item.id,
+                name: item.name,
+                price: item.price,
+                artClass: item.artClass,
+                qty: 1
+            });
+        }
+        // Wobble cart icon animation
+        cartToggleBtn.classList.remove('cart-wobble');
+        void cartToggleBtn.offsetWidth; // Trigger reflow
+        cartToggleBtn.classList.add('cart-wobble');
+        saveCart();
+    };
+    const updateQty = (id, change) => {
+        const cartItem = cart.find(i => i.id === id);
+        if (!cartItem) return;
+        cartItem.qty += change;
+        if (cartItem.qty <= 0) {
+            cart = cart.filter(i => i.id !== id);
+        }
+        saveCart();
+    };
+    const removeCartItem = (id) => {
+        cart = cart.filter(i => i.id !== id);
+        saveCart();
+    };
+    const updateCartUI = () => {
+        // Update badge count
+        const totalItemsCount = cart.reduce((sum, item) => sum + item.qty, 0);
+        cartCount.textContent = totalItemsCount;
+        if (cart.length === 0) {
+            cartEmptyMessage.style.display = 'flex';
+            cartItemsList.style.display = 'none';
+            cartDrawerFooter.classList.remove('show');
+            return;
+        }
+        cartEmptyMessage.style.display = 'none';
+        cartItemsList.style.display = 'flex';
+        cartDrawerFooter.classList.add('show');
+        // Render Cart Items
+        cartItemsList.innerHTML = '';
+        let subtotal = 0;
+        cart.forEach(item => {
+            const itemCost = item.price * item.qty;
+            subtotal += itemCost;
+            const cartItemNode = document.createElement('div');
+            cartItemNode.className = 'cart-item';
+            cartItemNode.innerHTML = `
+                <div class="cart-item-graphic">
+                    <div class="dish-graphics ${item.artClass}" style="width: 44px; height: 44px; box-shadow: none;"></div>
+                </div>
+                <div class="cart-item-details">
+                    <h4>${item.name}</h4>
+                    <span class="cart-item-price">₹${item.price}</span>
+                    <div class="cart-item-controls">
+                        <button class="quantity-btn minus-btn" data-id="${item.id}">&minus;</button>
+                        <span class="cart-item-qty">${item.qty}</span>
+                        <button class="quantity-btn plus-btn" data-id="${item.id}">&plus;</button>
+                    </div>
+                </div>
+                <button class="remove-item-btn" data-id="${item.id}">Remove</button>
+            `;
+            cartItemsList.appendChild(cartItemNode);
+        });
+        // Add event listeners to quantity controls
+        cartItemsList.querySelectorAll('.minus-btn').forEach(btn => {
+            btn.addEventListener('click', () => updateQty(btn.getAttribute('data-id'), -1));
+        });
+        cartItemsList.querySelectorAll('.plus-btn').forEach(btn => {
+            btn.addEventListener('click', () => updateQty(btn.getAttribute('data-id'), 1));
+        });
+        cartItemsList.querySelectorAll('.remove-item-btn').forEach(btn => {
+            btn.addEventListener('click', () => removeCartItem(btn.getAttribute('data-id')));
+        });
+        // Summary calculations
+        const taxRate = 0.05; // 5% GST
+        const tax = subtotal * taxRate;
+        const total = subtotal + tax;
+        cartSubtotal.textContent = `₹${subtotal.toFixed(2)}`;
+        cartTax.textContent = `₹${tax.toFixed(2)}`;
+        cartTotal.textContent = `₹${total.toFixed(2)}`;
+    };
+    // Checkout online order
+    checkoutBtn.addEventListener('click', () => {
+        if (cart.length === 0) return;
+        const orderId = 'KB-' + Math.floor(100000 + Math.random() * 900000);
+        const orderTotal = cartTotal.textContent;
+        // Show checkout confirmation details in success modal
+        modalTitle.textContent = 'Order Confirmed!';
+        modalDetails.innerHTML = `
+            <p><strong>Order ID:</strong> ${orderId}</p>
+            <p><strong>Items:</strong> ${cart.map(i => `${i.name} (x${i.qty})`).join(', ')}</p>
+            <p><strong>Total Amount Paid:</strong> ${orderTotal}</p>
+            <p><strong>Status:</strong> Preparing freshly in kitchen</p>
+            <p><strong>Est. Time:</strong> 30 - 45 Minutes</p>
+        `;
+        cart = [];
+        saveCart();
+        toggleCart(false);
+        // Open Success Modal
+        successModal.classList.add('open');
+    });
+    // ==========================================================================
+    // 5. Table Reservation Visual Selection & Booking
+    // ==========================================================================
+    
+    // Set minimum date for booking as today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('resDate').setAttribute('min', today);
+    document.getElementById('resDate').value = today;
+    tableNodes.forEach(table => {
+        table.addEventListener('click', () => {
+            if (table.classList.contains('booked')) {
+                // Cant select a booked table
+                return;
+            }
+            const tableId = table.getAttribute('data-id');
+            const capacity = table.getAttribute('data-capacity');
+            // If it is already selected, unselect it
+            if (table.classList.contains('selected')) {
+                table.classList.remove('selected');
+                selectedTableIdInput.value = '';
+                selectedTableStatus.textContent = 'No table selected yet. Click a table on the layout.';
+                selectedTableStatus.style.color = '';
+            } else {
+                // Clear any other selections
+                tableNodes.forEach(t => t.classList.remove('selected'));
+                table.classList.add('selected');
+                selectedTableIdInput.value = tableId;
+                selectedTableStatus.textContent = `Selected Table: ${tableId} (Ideal for up to ${capacity} guests)`;
+                selectedTableStatus.style.color = 'var(--color-primary)';
+            }
+        });
+    });
+    // Form submission
+    reservationForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('resName').value;
+        const phone = document.getElementById('resPhone').value;
+        const date = document.getElementById('resDate').value;
+        const time = document.getElementById('resTime').value;
+        const guests = document.getElementById('resGuests').value;
+        const tableId = selectedTableIdInput.value;
+        if (!tableId) {
+            alert('Please select a table from the restaurant layout map to complete your reservation.');
+            return;
+        }
+        const bookingId = 'RES-' + Math.floor(1000 + Math.random() * 9000);
+        // Show Success Modal
+        modalTitle.textContent = 'Table Reserved!';
+        modalDetails.innerHTML = `
+            <p><strong>Booking ID:</strong> ${bookingId}</p>
+            <p><strong>Guest Name:</strong> ${name}</p>
+            <p><strong>Date & Time:</strong> ${date} at ${time}</p>
+            <p><strong>Guests:</strong> ${guests} People</p>
+            <p><strong>Table Confirmed:</strong> Table ${tableId}</p>
+            <p style="color: var(--color-success); font-weight: 600; margin-top: 10px;">✓ SMS Confirmation sent to ${phone}</p>
+        `;
+        successModal.classList.add('open');
+        // Mark that table as booked on UI locally
+        const reservedTable = document.querySelector(`.table-seat-node[data-id="${tableId}"]`);
+        if (reservedTable) {
+            reservedTable.classList.remove('selected');
+            reservedTable.classList.add('booked');
+        }
+        // Reset reservation state
+        reservationForm.reset();
+        selectedTableIdInput.value = '';
+        selectedTableStatus.textContent = 'No table selected yet. Click a table on the layout.';
+        selectedTableStatus.style.color = '';
+        document.getElementById('resDate').value = today;
+    });
+    // Modal Closing
+    closeModalBtn.addEventListener('click', () => {
+        successModal.classList.remove('open');
+    });
+    successModal.addEventListener('click', (e) => {
+        if (e.target === successModal) {
+            successModal.classList.remove('open');
+        }
+    });
+    // ==========================================================================
+    // 6. Testimonial Reviews Slider Carousel
+    // ==========================================================================
+    const reviewCards = document.querySelectorAll('.review-card');
+    const prevReview = document.getElementById('prevReview');
+    const nextReview = document.getElementById('nextReview');
+    const sliderDots = document.getElementById('sliderDots');
+    let activeIndex = 0;
+    let autoRotateInterval;
+    const showReview = (index) => {
+        reviewCards.forEach(card => card.classList.remove('active'));
+        const dots = sliderDots.querySelectorAll('.dot');
+        dots.forEach(dot => dot.classList.remove('active'));
+        // Handle bounds
+        if (index >= reviewCards.length) activeIndex = 0;
+        else if (index < 0) activeIndex = reviewCards.length - 1;
+        else activeIndex = index;
+        reviewCards[activeIndex].classList.add('active');
+        dots[activeIndex].classList.add('active');
+    };
+    const nextReviewSlide = () => {
+        showReview(activeIndex + 1);
+    };
+    const prevReviewSlide = () => {
+        showReview(activeIndex - 1);
+    };
+    // Controls
+    nextReview.addEventListener('click', () => {
+        nextReviewSlide();
+        resetAutoRotate();
+    });
+    prevReview.addEventListener('click', () => {
+        prevReviewSlide();
+        resetAutoRotate();
+    });
+    // Dots navigation
+    sliderDots.querySelectorAll('.dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+            const index = parseInt(dot.getAttribute('data-index'));
+            showReview(index);
+            resetAutoRotate();
+        });
+    });
+    const startAutoRotate = () => {
+        autoRotateInterval = setInterval(nextReviewSlide, 6000);
+    };
+    const resetAutoRotate = () => {
+        clearInterval(autoRotateInterval);
+        startAutoRotate();
+    };
+    startAutoRotate();
+    // ==========================================================================
+    // 7. Scroll Spy & Sticky Header Styling
+    // ==========================================================================
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const header = document.querySelector('.header');
+    window.addEventListener('scroll', () => {
+        // Sticky Header styling on scroll
+        if (window.scrollY > 50) {
+            header.style.boxShadow = 'var(--shadow-md)';
+            header.style.padding = '4px 0';
+            header.style.backgroundColor = 'rgba(250, 247, 242, 0.96)';
+        } else {
+            header.style.boxShadow = 'none';
+            header.style.padding = '0';
+            header.style.backgroundColor = 'rgba(250, 247, 242, 0.85)';
+        }
+        // Active Navigation link scroll tracking
+        let currentSection = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 120;
+            const sectionHeight = section.clientHeight;
+            if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                currentSection = section.getAttribute('id');
+            }
+        });
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${currentSection}`) {
+                link.classList.add('active');
+            }
+        });
+    });
+    // ==========================================================================
+    // 8. Initialization
+    // ==========================================================================
+    renderMenu();
+    updateCartUI();
+});
+
